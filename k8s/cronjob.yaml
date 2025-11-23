@@ -1,0 +1,25 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: cloudflare-dns-updater
+  namespace: default
+spec:
+  schedule: "*/5 * * * *" # Run every 5 minutes
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: cloudflare-dns-updater
+            # Replace with your actual image name
+            image: ghcr.io/pagottoo/cloudflare-dns-updater:latest 
+            imagePullPolicy: IfNotPresent
+            envFrom:
+            - secretRef:
+                name: cloudflare-dns-updater-secrets
+            - configMapRef:
+                name: cloudflare-dns-updater-config
+          restartPolicy: OnFailure
